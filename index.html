@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đang chuyển tiếp đến Zalo...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center">
+        <img src="https://placehold.co/100x100/0068FF/FFFFFF?text=Zalo" alt="Zalo" class="w-24 h-24 mx-auto rounded-3xl mb-6 shadow-md">
+        
+        <h1 id="title" class="text-2xl font-bold text-gray-800 mb-2">Đang kết nối Zalo...</h1>
+        <p id="message" class="text-gray-500 mb-8">Ứng dụng Zalo sẽ tự động mở. Nếu không, vui lòng nhấn nút bên dưới.</p>
+
+        <!-- Nút bấm chính - Sẽ được JS gán link đặc biệt -->
+        <a id="force-btn" href="#" class="block w-full bg-[#0068FF] hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl text-lg transition-all duration-200 transform active:scale-95 shadow-lg mb-4">
+            Mở App Zalo Ngay
+        </a>
+
+        <!-- Hướng dẫn thủ công -->
+        <div id="guide" class="hidden mt-6 p-4 bg-red-50 rounded-xl border border-red-100 text-left text-sm text-gray-700">
+            <p class="font-bold text-red-500 mb-2">⚠️ Messenger đang chặn link!</p>
+            <p class="mb-1">Vui lòng thực hiện thủ công:</p>
+            <ol class="list-decimal ml-4 space-y-2">
+                <li>Nhấn vào dấu <strong>•••</strong> ở góc trên cùng bên phải.</li>
+                <li>Chọn <strong>Mở bằng trình duyệt</strong> (Open in Browser).</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const ZALO_ID = "4052194965868450444";
+        const ZALO_WEB_LINK = "https://zalo.me/" + ZALO_ID;
+        // Thử scheme cho iOS. ID này có thể là User, OA hoặc Group.
+        // Ta thử 3 scheme phổ biến nhất cho iOS.
+        const ZALO_SCHEME_CHAT = "zalo://chat?id=" + ZALO_ID;
+        const ZALO_SCHEME_OA = "zalo://oa?id=" + ZALO_ID;
+        const ZALO_SCHEME_GROUP = "zalo://group?id=" + ZALO_ID;
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isAndroid = /Android/.test(navigator.userAgent);
+
+        const forceBtn = document.getElementById('force-btn');
+        let finalLink = ZALO_WEB_LINK; // Link mặc định
+
+        function showGuide() {
+            document.getElementById('guide').classList.remove('hidden');
+            document.getElementById('title').innerText = "Không thể tự động mở";
+            document.getElementById('message').innerHTML = "Vui lòng làm theo <strong>hướng dẫn bên dưới</strong> để mở link.";
+        }
+
+        if (isAndroid) {
+            // ANDROID: Dùng Intent Scheme mạnh nhất
+            finalLink = "intent://zalo.me/" + ZALO_ID + "#Intent;scheme=https;package=com.zing.zalo;S.browser_fallback_url=" + encodeURIComponent(ZALO_WEB_LINK) + ";end";
+        } 
+        else if (isIOS) {
+            // iOS: Dùng link web. Universal Link là cách duy nhất Apple hỗ trợ chính thức
+            // để "thoát" khỏi trình duyệt, dù Messenger có thể chặn.
+            // Việc thử "zalo://" scheme cũ rất rủi ro và thường bị chặn.
+            // Cách an toàn nhất là vẫn dùng Universal Link và hướng dẫn người dùng.
+            finalLink = ZALO_WEB_LINK;
+        }
+
+        // Gán link đã tính toán vào nút bấm
+        forceBtn.href = finalLink;
+
+        // Cố gắng tự động chuyển hướng
+        // (Dù có thể bị chặn, nhưng vẫn nên thử)
+        window.location.href = finalLink;
+
+        // Hiển thị hướng dẫn thủ công sau 2 giây nếu người dùng vẫn ở lại
+        // (cho thấy tự động chuyển hướng đã thất bại)
+        setTimeout(showGuide, 2500);
+
+    </script>
+</body>
+</html>
